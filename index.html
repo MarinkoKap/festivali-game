@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festivali i Këngës Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --albanian-red: #E41E26;
+            --albanian-black: #000000;
+            --gold: #FFD700;
+            --bg-dark: #1a1a2e;
+            --card-bg: #16213e;
+            --text-light: #eaeaea;
+            --success: #4ecca3;
+            --warning: #ff6b6b;
+            --accent-blue: #0f3460;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(228, 30, 38, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(228, 30, 38, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, var(--bg-dark) 0%, #0d0d1a 100%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid var(--albanian-red);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .flag-icon {
+            width: 50px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--albanian-red) 50%, var(--albanian-black) 50%);
+            border-radius: 3px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold) 0%, #fff 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--albanian-red);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .progress-bar {
+            width: 80px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.talent { background: linear-gradient(90deg, #ff6b6b, #ee5a5a); }
+        .progress-fill.popularity { background: linear-gradient(90deg, #ffd93d, #ffb800); }
+        .progress-fill.stamina { background: linear-gradient(90deg, #6bcb77, #4ecc98); }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: var(--card-bg);
+            border: none;
+            color: var(--text-light);
+            font-family: 'Lato', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tab-btn:hover {
+            background: var(--accent-blue);
+        }
+
+        .tab-btn.active {
+            background: var(--albanian-red);
+            box-shadow: 0 -3px 15px rgba(228, 30, 38, 0.3);
+        }
+
+        .content-area {
+            background: var(--card-bg);
+            border-radius: 0 12px 12px 12px;
+            padding: 25px;
+            min-height: 400px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-card {
+            background: var(--accent-blue);
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-color: var(--gold);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .action-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--gold);
+        }
+
+        .action-desc {
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.4;
+        }
+
+        .action-cost {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--success);
+        }
+
+        .event-card {
+            background: linear-gradient(135deg, var(--albanian-red) 0%, #8b0000 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(228, 30, 38, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(228, 30, 38, 0.6); }
+        }
+
+        .event-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Lato', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--albanian-red), #8b0000);
+            color: white;
+            box-shadow: 0 4px 15px rgba(228, 30, 38, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(228, 30, 38, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #3da382);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message-log {
+            background: #0a0a15;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+
+        .message {
+            padding: 8px 0;
+            border-bottom: 1px solid #222;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message:last-child {
+            border-bottom: none;
+        }
+
+        .message.positive { color: var(--success); }
+        .message.negative { color: var(--warning); }
+        .message.neutral { color: #aaa; }
+
+        .setup-form {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .setup-form input, .setup-form select {
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: 2px solid var(--accent-blue);
+            border-radius: 8px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            margin: 10px;
+            min-width: 250px;
+        }
+
+        .setup-form select {
+            cursor: pointer;
+        }
+
+        .genre-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .genre-option {
+            padding: 15px 25px;
+            background: var(--accent-blue);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .genre-option:hover, .genre-option.selected {
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .performance-stage {
+            text-align: center;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage-lights {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 0%, rgba(255,215,0,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 0%, rgba(255,215,0,0.2) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 100%, rgba(228,30,38,0.3) 0%, transparent 50%);
+            animation: lightsMove 3s ease-in-out infinite;
+        }
+
+        @keyframes lightsMove {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .contestant-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--albanian-red), var(--gold));
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            animation: performPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes performPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .song-display {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin: 20px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .results-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .results-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--accent-blue);
+            margin: 10px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .results-list li.winner {
+            background: linear-gradient(135deg, var(--gold), #ffb800);
+            color: var(--albanian-black);
+        }
+
+        .results-list li.your-entry {
+            border: 2px solid var(--gold);
+        }
+
+        .rank {
+            font-size: 1.5rem;
+            font-weight: 700;
+            width: 40px;
+        }
+
+        .entry-name {
+            flex: 1;
+            text-align: left;
+            padding: 0 15px;
+        }
+
+        .entry-score {
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .results-list li.winner .entry-score {
+            color: var(--albanian-black);
+        }
+
+        .week-indicator {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            padding: 10px;
+            background: var(--accent-blue);
+            border-radius: 8px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 500px;
+            text-align: center;
+            border: 2px solid var(--albanian-red);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .celebration {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: celebrate 1s ease-in-out infinite;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+        }
+
+        .trophy {
+            font-size: 6rem;
+            display: block;
+            margin: 20px 0;
+            animation: trophyShine 2s ease-in-out infinite;
+        }
+
+        @keyframes trophyShine {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .genre-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--albanian-red);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .stats-bar { flex-direction: column; align-items: center; }
+            .tab-btn { min-width: 80px; padding: 10px 15px; font-size: 0.8rem; }
+            .content-area { padding: 15px; }
+            .action-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="flag-icon"></div>
+                <h1>Festivali i Këngës</h1>
+                <div class="flag-icon"></div>
+            </div>
+            <div class="subtitle">Manager Edition</div>
+        </header>
+
+        <div id="setup-screen" class="content-area">
+            <div class="setup-form">
+                <h2 style="font-family: 'Playfair Display', serif; margin-bottom: 30px; color: var(--gold);">Create Your Contender</h2>
+                <input type="text" id="contestant-name" placeholder="Enter contestant name" maxlength="20">
+                <p style="margin: 20px 0; color: #aaa;">Select your song genre:</p>
+                <div class="genre-options">
+                    <div class="genre-option selected" data-genre="pop">🎤 Pop</div>
+                    <div class="genre-option" data-genre="ballad">🎵 Ballad</div>
+                    <div class="genre-option" data-genre="dance">💃 Dance</div>
+                    <div class="genre-option" data-genre="rock">🎸 Rock</div>
+                </div>
+                <button class="btn btn-primary" onclick="startGame()">Begin the Journey</button>
+            </div>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Week</span>
+                    <span class="stat-value" id="week-num">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Talent</span>
+                    <span class="stat-value" id="talent-val">50</span>
+                    <div class="progress-bar"><div class="progress-fill talent" id="talent-bar" style="width: 50%"></div></div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Popularity</span>
+                    <span class="stat-value" id="popularity-val">30</span>
+                    <div class="progress-bar"><div class="progress-fill popularity" id="popularity-bar" style="width: 30%"></div></div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Stamina</span>
+                    <span class="stat-value" id="stamina-val">80</span>
+                    <div class="progress-bar"><div class="progress-fill stamina" id="stamina-bar" style="width: 80%"></div></div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Budget</span>
+                    <span class="stat-value" id="money-val">€5000</span>
+                </div>
+            </div>
+
+            <div class="week-indicator" id="week-indicator">Preparation Week 1 of 4</div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('actions')">🎯 Actions</button>
+                <button class="tab-btn" onclick="switchTab('song')">🎵 Song</button>
+                <button class="tab-btn" onclick="switchTab('standings')">📊 Standings</button>
+                <button class="tab-btn" onclick="switchTab('log')">📜 Journal</button>
+            </div>
+
+            <div class="content-area">
+                <div id="tab-actions" class="tab-content active">
+                    <div class="action-grid" id="action-grid">
+                        <div class="action-card" onclick="performAction('rehearse')">
+                            <div class="action-icon">🎹</div>
+                            <div class="action-title">Rehearse</div>
+                            <div class="action-desc">Improve your talent through intense practice sessions</div>
+                            <div class="action-cost">€500 | +Talent, -Stamina</div>
+                        </div>
+                        <div class="action-card" onclick="performAction('promote')">
+                            <div class="action-icon">📱</div>
+                            <div class="action-title">Promote</div>
+                            <div class="action-desc">Build your fanbase on social media and TV</div>
+                            <div class="action-cost">€300 | +Popularity</div>
+                        </div>
+                        <div class="action-card" onclick="performAction('rest')">
+                            <div class="action-icon">😴</div>
+                            <div class="action-title">Rest</div>
+                            <div class="action-desc">Recover your stamina for upcoming performances</div>
+                            <div class="action-cost">Free | +Stamina</div>
+                        </div>
+                        <div class="action-card" onclick="performAction('compose')">
+                            <div class="action-icon">✍️</div>
+                            <div class="action-title">Compose</div>
+                            <div class="action-desc">Work on a new version of your song (risky)</div>
+                            <div class="action-cost">€1000 | Chance for +Talent</div>
+                        </div>
+                        <div class="action-card" onclick="performAction('interview')">
+                            <div class="action-icon">🎙️</div>
+                            <div class="action-title">Interview</div>
+                            <div class="action-desc">Do a TV interview to gain attention</div>
+                            <div class="action-cost">€200 | +Popularity (risk)</div>
+                        </div>
+                    </div>
+                    <div id="action-events"></div>
+                </div>
+
+                <div id="tab-song" class="tab-content">
+                    <div class="song-display">
+                        <h3 style="color: var(--gold); margin-bottom: 15px;">Your Song</h3>
+                        <p id="song-name" style="font-size: 1.8rem; font-family: 'Playfair Display', serif;">"Emri Yt"</p>
+                        <span class="genre-badge" id="song-genre">Pop</span>
+                        <p id="song-stats" style="margin-top: 20px; color: #aaa;">Current song quality: <span id="song-quality" style="color: var(--gold);">Good</span></p>
+                    </div>
+                </div>
+
+                <div id="tab-standings" class="tab-content">
+                    <h3 style="color: var(--gold); margin-bottom: 20px;">Contestant Standings</h3>
+                    <ul class="results-list" id="standings-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+
+                <div id="tab-log" class="tab-content">
+                    <div class="message-log" id="message-log">
+                        <div class="message neutral">📜 Welcome to Festivali i Këngës! Make your contestants proud!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="performance-screen" class="hidden">
+            <div class="performance-stage">
+                <div class="stage-lights"></div>
+                <div class="contestant-avatar">🎤</div>
+                <div class="song-display" id="perf-song">"Your Song"</div>
+                <div style="color: #aaa; margin: 10px 0;">Performing at Festivali i Këngës</div>
+                <div class="score-display" id="perf-score">---</div>
+                <div id="perf-status">Jury voting...</div>
+            </div>
+        </div>
+
+        <div id="results-screen" class="hidden">
+            <div class="content-area">
+                <h2 id="results-title" style="text-align: center; color: var(--gold); font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px;">Semi-Final Results</h2>
+                <ul class="results-list" id="results-list"></ul>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="next-phase-btn" class="btn btn-primary" onclick="nextPhase()">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-overlay" class="hidden modal-overlay">
+            <div class="modal" id="modal-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            contestant: null,
+            week: 1,
+            phase: 'preparation', // preparation, semifinal, final, eurovision
+            maxWeeks: 4,
+            contestants: [],
+            money: 5000,
+            talent: 50,
+            popularity: 30,
+            stamina: 80,
+            songName: '',
+            genre: 'pop',
+            songQuality: 70,
+            messages: []
+        };
+
+        // Song names by genre
+        const songNames = {
+            pop: ['"Emri Yt"', '"Dashuri"', '"Natë e Bardhë"', '"Yjet"'],
+            ballad: ['" zemrës"', '"Dhimbje"', '"Dritë"', '"Mall"'],
+            dance: ['"Kërcim"', '"Festë"', '"Ritëm"', '"Xhibu"'],
+            rock: ['"Burrë"', '"Flakë"', '"Rruazat"', '"Kuvë"']
+        };
+
+        // Genre display names
+        const genreNames = {
+            pop: 'Pop',
+            ballad: 'Ballad',
+            dance: 'Dance',
+            rock: 'Rock'
+        };
+
+        // Generate random contestant
+        function generateContestants() {
+            const names = [
+                'Elira Hoxha', 'Arlind Mustafa', 'Sindi Leka', 'Drilon Gashi',
+                'Era Istrefi', 'Kujtim Fejzullahu', 'Anxhela Perjedaj', 'Mark David',
+                'Albania Voice', 'Dua Lipa', 'Rita Ora', 'Era zer0'
+            ];
+            const songs = [
+                '"Vështrim"', '"Yje"', '"Dashni"', '"Mbrëmje"',
+                '"Së bashku"', '"Bashkë"', '"Diell"', '"Lule"',
+                '"Zanore"', '"Këngë"', '"Rapsodi"', '"Muzikë"'
+            ];
+            
+            gameState.contestants = [];
+            for (let i = 0; i < 20; i++) {
+                gameState.contestants.push({
+                    name: names[i % names.length],
+                    talent: Math.floor(Math.random() * 40) + 30,
+                    popularity: Math.floor(Math.random() * 40) + 20,
+                    song: songs[i % songs.length],
+                    score: 0,
+                    eliminated: false
+                });
+            }
+            updateStandings();
+        }
+
+        // Genre selection
+        document.querySelectorAll('.genre-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.genre-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                gameState.genre = this.dataset.genre;
+            });
+        });
+
+        // Start game
+        function startGame() {
+            const nameInput = document.getElementById('contestant-name').value.trim();
+            if (!nameInput) {
+                showModal('Please enter a contestant name!');
+                return;
+            }
+
+            gameState.contestant = nameInput;
+            gameState.songName = songNames[gameState.genre][Math.floor(Math.random() * 4)];
+            
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            generateContestants();
+            updateUI();
+            addMessage(`Welcome, ${nameInput}! Your journey to Festivali i Këngës begins!`, 'positive');
+        }
+
+        // Switch tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            if (tabId === 'standings') updateStandings();
+        }
+
+        // Perform action
+        function performAction(action) {
+            if (gameState.phase !== 'preparation') return;
+
+            let cost = 0;
+            let valid = true;
+            let msg = '';
+
+            switch(action) {
+                case 'rehearse':
+                    cost = 500;
+                    if (gameState.money < cost) {
+                        showModal('Not enough money! Try resting or promoting.');
+                        return;
+                    }
+                    if (gameState.stamina < 15) {
+                        showModal('Too tired! Rest before rehearsing.');
+                        return;
+                    }
+                    gameState.talent = Math.min(100, gameState.talent + Math.floor(Math.random() * 8) + 5);
+                    gameState.stamina = Math.max(0, gameState.stamina - 20);
+                    gameState.money -= cost;
+                    msg = 'Intense rehearsal! Your talent is improving!';
+                    break;
+
+                case 'promote':
+                    cost = 300;
+                    if (gameState.money < cost) {
+                        showModal('Not enough money!');
+                        return;
+                    }
+                    gameState.popularity = Math.min(100, gameState.popularity + Math.floor(Math.random() * 10) + 8);
+                    gameState.stamina = Math.max(0, gameState.stamina - 5);
+                    gameState.money -= cost;
+                    msg = 'Your social media is blowing up! More fans!';
+                    break;
+
+                case 'rest':
+                    gameState.stamina = Math.min(100, gameState.stamina + 30);
+                    gameState.popularity = Math.max(0, gameState.popularity - 2);
+                    msg = 'You feel refreshed and ready to perform!';
+                    break;
+
+                case 'compose':
+                    cost = 1000;
+                    if (gameState.money < cost) {
+                        showModal('Not enough money to compose!');
+                        return;
+                    }
+                    const improvement = Math.floor(Math.random() * 20) - 5;
+                    gameState.songQuality = Math.min(100, Math.max(30, gameState.songQuality + improvement));
+                    gameState.talent = Math.min(100, gameState.talent + Math.floor(improvement / 2));
+                    gameState.money -= cost;
+                    if (improvement > 5) {
+                        msg = `Your song is evolving! Quality +${improvement}!`;
+                    } else if (improvement < 0) {
+                        msg = `The new version didn't work out. Quality ${improvement}.`;
+                    } else {
+                        msg = 'You revised the song. Same quality.';
+                    }
+                    break;
+
+                case 'interview':
+                    cost = 200;
+                    if (gameState.money < cost) {
+                        showModal('Not enough money for an interview!');
+                        return;
+                    }
+                    if (Math.random() > 0.7) {
+                        gameState.popularity = Math.max(0, gameState.popularity - 10);
+                        gameState.talent = Math.max(0, gameState.talent - 5);
+                        msg = 'The interview went poorly. People are criticizing you!';
+                    } else {
+                        gameState.popularity = Math.min(100, gameState.popularity + Math.floor(Math.random() * 15) + 10);
+                        msg = 'Great interview! Everyone loves your personality!';
+                    }
+                    gameState.money -= cost;
+                    break;
+            }
+
+            addMessage(msg, 'positive');
+            advanceWeek();
+            updateUI();
+            checkRandomEvent();
+        }
+
+        // Advance week
+        function advanceWeek() {
+            gameState.week++;
+            if (gameState.week > gameState.maxWeeks) {
+                startSemiFinal();
+            }
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('week-num').textContent = gameState.week;
+            document.getElementById('talent-val').textContent = gameState.talent;
+            document.getElementById('talent-bar').style.width = `${gameState.talent}%`;
+            document.getElementById('popularity-val').textContent = gameState.popularity;
+            document.getElementById('popularity-bar').style.width = `${gameState.popularity}%`;
+            document.getElementById('stamina-val').textContent = gameState.stamina;
+            document.getElementById('stamina-bar').style.width = `${gameState.stamina}%`;
+            document.getElementById('money-val').textContent = `€${gameState.money}`;
+            
+            // Song info
+            document.getElementById('song-name').textContent = gameState.songName;
+            document.getElementById('song-genre').textContent = genreNames[gameState.genre];
+            
+            const quality = gameState.songQuality;
+            let qualityText = 'Poor';
+            if (quality >= 50) qualityText = 'Decent';
+            if (quality >= 70) qualityText = 'Good';
+            if (quality >= 85) qualityText = 'Excellent';
+            document.getElementById('song-quality').textContent = qualityText;
+
+            // Week indicator
+            const indicator = document.getElementById('week-indicator');
+            if (gameState.phase === 'preparation') {
+                indicator.textContent = `Preparation Week ${gameState.week} of ${gameState.maxWeeks}`;
+            } else if (gameState.phase === 'semifinal') {
+                indicator.textContent = 'Semi-Final Night';
+            } else if (gameState.phase === 'final') {
+                indicator.textContent = 'Grand Final';
+            }
+        }
+
+        // Update standings
+        function updateStandings() {
+            const list = document.getElementById('standings-list');
+            list.innerHTML = '';
+
+            const sorted = [...gameState.contestants].sort((a, b) => b.popularity - a.popularity);
+            
+            sorted.slice(0, 10).forEach((c, i) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="rank">${i + 1}</span>
+                    <span class="entry-name">${c.name}</span>
+                    <span class="entry-score">${c.popularity}%</span>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // Add message
+        function addMessage(text, type) {
+            const log = document.getElementById('message-log');
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            msg.textContent = text;
+            log.insertBefore(msg, log.firstChild);
+            
+            if (log.children.length > 20) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        // Random events
+        function checkRandomEvent() {
+            if (Math.random() > 0.75) {
+                const events = [
+                    { text: 'A viral TikTok features your song! +15 Popularity!', type: 'positive', effect: () => gameState.popularity = Math.min(100, gameState.popularity + 15) },
+                    { text: 'Wardrobe malfunction! How embarrassing... -10 Popularity', type: 'negative', effect: () => gameState.popularity = Math.max(0, gameState.popularity - 10) },
+                    { text: 'You caught a mild cold. -15 Stamina', type: 'negative', effect: () => gameState.stamina = Math.max(0, gameState.stamina - 15) },
+                    { text: 'A famous Albanian singer complimented you! +10 Talent', type: 'positive', effect: () => gameState.talent = Math.min(100, gameState.talent + 10) },
+                    { text: 'Your song was played on Albanian radio! +8 Popularity', type: 'positive', effect: () => gameState.popularity = Math.min(100, gameState.popularity + 8) }
+                ];
+                
+                const event = events[Math.floor(Math.random() * events.length)];
+                event.effect();
+                
+                const eventDiv = document.getElementById('action-events');
+                eventDiv.innerHTML = `
+                    <div class="event-card">
+                        <div class="event-title">📰 Breaking News!</div>
+                        <p>${event.text}</p>
+                    </div>
+                `;
+                addMessage(event.text, event.type);
+                setTimeout(() => eventDiv.innerHTML = '', 5000);
+            }
+        }
+
+        // Semi-final
+        function startSemiFinal() {
+            gameState.phase = 'semifinal';
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('performance-screen').classList.remove('hidden');
+            
+            showPerformance('semi-final');
+        }
+
+        // Final
+        function startFinal() {
+            gameState.phase = 'final';
+            document.getElementById('performance-screen').classList.remove('hidden');
+            
+            showPerformance('final');
+        }
+
+        // Show performance
+        function showPerformance(type) {
+            const scoreDisplay = document.getElementById('perf-score');
+            const statusDisplay = document.getElementById('perf-status');
+            document.getElementById('perf-song').textContent = gameState.songName;
+            
+            scoreDisplay.textContent = '...';
+            
+            setTimeout(() => {
+                // Calculate score
+                const juryScore = Math.floor((gameState.talent + gameState.songQuality) / 2 * (0.7 + Math.random() * 0.6));
+                const publicScore = Math.floor(gameState.popularity * (0.7 + Math.random() * 0.6));
+                const totalScore = juryScore + publicScore;
+                
+                // Apply stamina penalty
+                const staminaMultiplier = 0.5 + (gameState.stamina / 200);
+                const finalScore = Math.floor(totalScore * staminaMultiplier);
+                
+                scoreDisplay.textContent = finalScore;
+                
+                // Add self to contestants
+                const playerEntry = {
+                    name: gameState.contestant,
+                    talent: gameState.talent,
+                    popularity: gameState.popularity,
+                    song: gameState.songName,
+                    score: finalScore,
+                    isPlayer: true
+                };
+                
+                // Generate other scores
+                gameState.contestants.forEach(c => {
+                    c.score = Math.floor((c.talent + 60) * (0.7 + Math.random() * 0.6));
+                });
+                
+                gameState.contestants.push(playerEntry);
+                
+                setTimeout(() => {
+                    showResults(type);
+                }, 2000);
+            }, 1500);
+        }
+
+        // Show results
+        function showResults(type) {
+            document.getElementById('performance-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            
+            const title = document.getElementById('results-title');
+            const list = document.getElementById('results-list');
+            
+            // Sort by score
+            const sorted = [...gameState.contestants].sort((a, b) => b.score - a.score);
+            
+            if (type === 'semi-final') {
+                title.textContent = 'Semi-Final Results';
+                const top10 = sorted.slice(0, 10);
+                const qualified = top10.some(c => c.isPlayer);
+                
+                list.innerHTML = '';
+                top10.forEach((c, i) => {
+                    const li = document.createElement('li');
+                    if (i === 0) li.className = 'winner';
+                    if (c.isPlayer) li.classList += ' your-entry';
+                    li.innerHTML = `
+                        <span class="rank">${i + 1}</span>
+                        <span class="entry-name">${c.name} - ${c.song}</span>
+                        <span class="entry-score">${c.score}</span>
+                    `;
+                    list.appendChild(li);
+                });
+                
+                if (qualified) {
+                    addMessage('You qualified for the Grand Final!', 'positive');
+                    document.getElementById('next-phase-btn').textContent = 'Go to Final';
+                    document.getElementById('next-phase-btn').onclick = () => startFinal();
+                } else {
+                    addMessage('You did not qualify. Better luck next year!', 'negative');
+                    document.getElementById('next-phase-btn').textContent = 'View Results';
+                    document.getElementById('next-phase-btn').onclick = () => showModal('Eliminated!', true);
+                }
+            } else {
+                title.textContent = 'Grand Final Results';
+                const top3 = sorted.slice(0, 3);
+                const won = top3[0].isPlayer;
+                
+                list.innerHTML = '';
+                top3.forEach((c, i) => {
+                    const li = document.createElement('li');
+                    if (i === 0) li.className = 'winner';
+                    if (c.isPlayer) li.classList += ' your-entry';
+                    li.innerHTML = `
+                        <span class="rank">${i + 1}</span>
+                        <span class="entry-name">${c.name} - ${c.song}</span>
+                        <span class="entry-score">${c.score}</span>
+                    `;
+                    list.appendChild(li);
+                });
+                
+                if (won) {
+                    addMessage('YOU WON FESTIVALI I KËNGËS!', 'positive');
+                    document.getElementById('next-phase-btn').textContent = 'Go to Eurovision!';
+                    document.getElementById('next-phase-btn').onclick = () => showEurovision();
+                } else {
+                    document.getElementById('next-phase-btn').textContent = 'Season End';
+                    document.getElementById('next-phase-btn').onclick = () => showModal(`You placed #${sorted.findIndex(c => c.isPlayer) + 1}!`, true);
+                }
+            }
+        }
+
+        // Next phase
+        function nextPhase() {
+            // Handled in showResults
+        }
+
+        // Show Eurovision
+        function showEurovision() {
+            document.getElementById('results-screen').classList.add('hidden');
+            
+            const modal = document.getElementById('modal-content');
+            modal.innerHTML = `
+                <span class="trophy">🏆</span>
+                <h2 style="color: var(--gold); margin-bottom: 15px;">Congratulations!</h2>
+                <p style="font-size: 1.3rem; margin-bottom: 20px;">You represent Albania at Eurovision Song Contest!</p>
+                <p style="color: #aaa; margin-bottom: 20px;">Your song: ${gameState.songName}</p>
+                <p style="margin-bottom: 30px;">Eurovision is coming soon... Will you win?</p>
+                <button class="btn btn-primary restart-btn" onclick="restartGame()">Play Again</button>
+            `;
+            
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        // Show modal
+        function showModal(message, isEnd = false) {
+            const modal = document.getElementById('modal-content');
+            if (isEnd) {
+                modal.innerHTML = `
+                    <div class="celebration">${message.includes('Eliminated') ? '😢' : '🎉'}</div>
+                    <h2>${message}</h2>
+                    <button class="btn btn-primary restart-btn" onclick="restartGame()">Play Again</button>
+                `;
+            } else {
+                modal.innerHTML = `
+                    <h2>${message}</h2>
+                    <button class="btn btn-primary" onclick="closeModal()">OK</button>
+                `;
+            }
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // Restart game
+        function restartGame() {
+            location.reload();
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
